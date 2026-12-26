@@ -3,10 +3,22 @@ package com.laddugopal.gosala.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.laddugopal.gosala.data.local.CowEntity
 import java.time.LocalDate
@@ -15,25 +27,83 @@ import java.time.LocalDate
 fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
  val cows by vm.cows.collectAsState(); val subs by vm.subscriptions.collectAsState()
  val msg by vm.message.collectAsState()
- Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())){
-  Text("Customer Dashboard",style=MaterialTheme.typography.headlineSmall)
-  if(msg.isNotEmpty()) Text(msg,Modifier.padding(vertical=8.dp),color=MaterialTheme.colorScheme.primary)
-  Text("Choose a cow",Modifier.padding(top=16.dp,bottom=8.dp),style=MaterialTheme.typography.titleMedium)
-  cows.forEach{ CowCard(it){nav.navigate("cow/${it.id}")} }
-  Text("Subscriptions",Modifier.padding(top=16.dp),style=MaterialTheme.typography.titleMedium)
-  if(subs.isEmpty()) Text("No subscriptions") else subs.forEach{Text("${it.plan}: ${it.litersPerDay} L/day • ₹${it.monthlyEstimate}/month")}
-  CustomerActions(nav)
-  TextButton(onClick={vm.logout()}){Text("Logout")}
+ Column(Modifier.fillMaxSize().background(GosalaPalette.Cream).verticalScroll(rememberScrollState())){
+  Surface(
+   Modifier.fillMaxWidth(),
+   color=GosalaPalette.WarmWhite,
+   shape=RoundedCornerShape(bottomStart=28.dp,bottomEnd=28.dp)
+  ){Column(Modifier.padding(start=20.dp,end=20.dp,top=18.dp,bottom=20.dp)){
+   Row(Modifier.fillMaxWidth(),Arrangement.SpaceBetween,Alignment.CenterVertically){
+    Column{Text("शुभ प्रभात",style=MaterialTheme.typography.labelLarge,color=GosalaPalette.Saffron);Text("Laddu Gopal",style=MaterialTheme.typography.titleLarge)}
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+     IconButton(onClick={nav.navigate("feature/Notifications")}){Icon(Icons.Rounded.Notifications,null)}
+     Surface(Modifier.size(44.dp),shape=CircleShape,color=GosalaPalette.Sage){Box(Modifier.fillMaxSize(),Alignment.Center){Icon(Icons.Rounded.Person,null,tint=GosalaPalette.Forest)}}
+    }
+   }
+  }}
+  Column(Modifier.padding(horizontal=20.dp)){
+   Spacer(Modifier.height(18.dp))
+   Card(
+    Modifier.fillMaxWidth().height(168.dp),
+    shape=RoundedCornerShape(24.dp),
+    colors=CardDefaults.cardColors(containerColor=GosalaPalette.Forest)
+   ){Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(GosalaPalette.Forest,GosalaPalette.ForestDark)))){
+    Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.SpaceBetween){
+     Surface(shape=RoundedCornerShape(50),color=GosalaPalette.Saffron){Text("TODAY’S COLLECTION",Modifier.padding(horizontal=10.dp,vertical=5.dp),style=MaterialTheme.typography.labelSmall,color=GosalaPalette.ForestDark)}
+     Row(Modifier.fillMaxWidth(),Arrangement.SpaceBetween,Alignment.Bottom){
+      Column{Text("Fresh Desi A2",style=MaterialTheme.typography.titleLarge,color=Color.White);Text("Collected with care",Modifier.padding(top=4.dp),color=Color.White.copy(alpha=.72f))}
+      Icon(Icons.Rounded.Grass, null, Modifier.size(54.dp), tint=GosalaPalette.Saffron)
+     }
+    }
+   }}
+   if(msg.isNotEmpty()) Text(msg,Modifier.padding(top=10.dp),color=GosalaPalette.Forest,fontWeight=FontWeight.Medium)
+   Row(Modifier.fillMaxWidth().padding(top=22.dp,bottom=10.dp),Arrangement.SpaceBetween,Alignment.CenterVertically){
+    Text("Choose your cow",style=MaterialTheme.typography.titleLarge)
+    TextButton(onClick={nav.navigate("feature/Cow Discovery")}){Text("See all")}
+   }
+   LazyRow(horizontalArrangement=Arrangement.spacedBy(12.dp)){
+    items(cows){cow->CowCard(cow){nav.navigate("cow/${cow.id}")}}
+   }
+   Spacer(Modifier.height(20.dp))
+   Text("Your everyday",style=MaterialTheme.typography.titleLarge)
+   Spacer(Modifier.height(12.dp))
+  }
+  Row(Modifier.padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+   QuickTile(modifier=Modifier.weight(1f),title="My subscription",value="${subs.size} active",icon=Icons.Rounded.CalendarMonth,onClick={nav.navigate("feature/Subscriptions")})
+   QuickTile(modifier=Modifier.weight(1f),title="Monthly bill",value="View",icon=Icons.Rounded.ReceiptLong,onClick={nav.navigate("feature/QR & bill")})
+  }
+  Spacer(Modifier.height(12.dp))
+  Row(Modifier.padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+   QuickTile(modifier=Modifier.weight(1f),title="Live Gosala",value="Watch",icon=Icons.Rounded.Videocam,onClick={nav.navigate("feature/Live stream demo")})
+   QuickTile(modifier=Modifier.weight(1f),title="Support",value="We are here",icon=Icons.Rounded.SupportAgent,onClick={nav.navigate("feature/Support")})
+  }
+  Spacer(Modifier.height(24.dp))
+  TextButton(onClick={vm.logout()},Modifier.padding(horizontal=14.dp)){Text("Logout",color=GosalaPalette.Muted)}
  }
 }
 @Composable
 fun CowCard(cow:CowEntity,onOpen:()->Unit){
- ElevatedCard(Modifier.fillMaxWidth().padding(vertical=6.dp)){Column(Modifier.padding(16.dp)){
-  Text(cow.name,style=MaterialTheme.typography.titleMedium); Text("${cow.breed} • ${cow.milkLitersPerDay} L/day")
-  Text("${"₹"}${cow.pricePerLiter}/L",color=MaterialTheme.colorScheme.primary)
-  Text(cow.description,Modifier.padding(vertical=4.dp))
-  Button(onClick=onOpen){Text("View & select")}
+ Card(Modifier.width(238.dp).height(210.dp),shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)){
+  Column{
+   Box(Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(listOf(GosalaPalette.Sage,GosalaPalette.SageStrong))),Alignment.Center){
+    Icon(Icons.Rounded.Pets, null, Modifier.size(78.dp), tint=GosalaPalette.Forest)
+    Surface(Modifier.align(Alignment.TopEnd).padding(10.dp),shape=RoundedCornerShape(50),color=GosalaPalette.WarmWhite){Text("  ${cow.breed}  ",Modifier.padding(vertical=5.dp),style=MaterialTheme.typography.labelSmall,color=GosalaPalette.Forest)}
+   }
+   Row(Modifier.fillMaxWidth().padding(14.dp),Arrangement.SpaceBetween,Alignment.CenterVertically){
+    Column{Text(cow.name,style=MaterialTheme.typography.titleLarge);Text("${cow.milkLitersPerDay} L available",style=MaterialTheme.typography.bodySmall,color=GosalaPalette.Muted)}
+    Surface(shape=CircleShape,color=GosalaPalette.Forest){IconButton(onClick=onOpen){Icon(Icons.Rounded.ArrowForward,null,tint=Color.White)}}
+   }
  }}
+}
+
+@Composable
+fun QuickTile(modifier:Modifier=Modifier,title:String,value:String,icon:androidx.compose.ui.graphics.vector.ImageVector,onClick:()->Unit){
+ Card(onClick=onClick,modifier=modifier.height(118.dp),shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)){
+  Column(Modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.SpaceBetween){
+   Surface(Modifier.size(38.dp),shape=CircleShape,color=GosalaPalette.Sage){Box(Modifier.fillMaxSize(),Alignment.Center){Icon(icon,null,Modifier.size(20.dp),tint=GosalaPalette.Forest)}}
+   Column{Text(title,style=MaterialTheme.typography.titleSmall);Text(value,style=MaterialTheme.typography.bodySmall,color=GosalaPalette.Muted)}
+  }
+ }
 }
 @Composable
 fun CowDetailScreen(id:String,vm:GosalaViewModel,nav:NavHostController){

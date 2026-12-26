@@ -11,6 +11,8 @@ Implemented:
 - Unit tests for OTP, booking, and inventory
 - API placeholders and OpenAPI
 - Release scripts and documentation
+- Premium branded welcome, onboarding, login, and customer dashboard
+- Cream, forest-green, and saffron Material 3 design system
 
 Not yet production:
 - Real OTP/authentication
