@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao interface SubscriptionDao {
  @Query("SELECT * FROM subscriptions") fun observeSubscriptions(): Flow<List<SubscriptionEntity>>
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun upsertAll(items:List<SubscriptionEntity>)
+ @Query("UPDATE subscriptions SET active=:active WHERE id=:id") suspend fun updateActive(id:String,active:Boolean)
 }
 @Dao interface DeliveryDao {
  @Query("SELECT * FROM deliveries") fun observeDeliveries(): Flow<List<DeliveryEntity>>

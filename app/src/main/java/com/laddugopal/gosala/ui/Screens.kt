@@ -69,7 +69,7 @@ fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
    Spacer(Modifier.height(12.dp))
   }
   Row(Modifier.padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-   QuickTile(modifier=Modifier.weight(1f),title="My subscription",value="${subs.size} active",icon=Icons.Rounded.CalendarMonth,onClick={nav.navigate("feature/Subscriptions")})
+   QuickTile(modifier=Modifier.weight(1f),title="My subscription",value="${subs.count { it.active }} active",icon=Icons.Rounded.CalendarMonth,onClick={nav.navigate("subscriptions")})
    QuickTile(modifier=Modifier.weight(1f),title="Monthly bill",value="View",icon=Icons.Rounded.ReceiptLong,onClick={nav.navigate("feature/QR & bill")})
   }
   Spacer(Modifier.height(12.dp))
@@ -134,6 +134,93 @@ fun CustomerActions(nav:NavHostController){
 @Composable
 fun ActionButton(text:String,onClick:()->Unit){
  OutlinedButton(onClick=onClick,Modifier.fillMaxWidth().padding(vertical=3.dp)){Text(text)}
+}
+
+@Composable
+fun SubscriptionScreen(nav:NavHostController,vm:GosalaViewModel){
+ val subscriptions by vm.subscriptions.collectAsState()
+ val cows by vm.cows.collectAsState()
+ val monthlyTotal=subscriptions.filter{it.active}.sumOf{it.monthlyEstimate}
+ Column(
+  Modifier.fillMaxSize().background(GosalaPalette.Cream).verticalScroll(rememberScrollState())
+ ){
+  Row(
+   Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
+   horizontalArrangement=Arrangement.SpaceBetween,
+   verticalAlignment=Alignment.CenterVertically
+  ){
+   IconButton(onClick={nav.popBackStack()}){Icon(Icons.Rounded.ArrowBack,null)}
+   Text("My subscriptions",style=MaterialTheme.typography.titleLarge)
+   IconButton(onClick={nav.navigate("customer")}){Icon(Icons.Rounded.Home,null)}
+  }
+  Card(
+   Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=8.dp).height(150.dp),
+   shape=RoundedCornerShape(24.dp),
+   colors=CardDefaults.cardColors(containerColor=GosalaPalette.Forest)
+  ){
+   Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.SpaceBetween){
+    Text("MONTHLY ESTIMATE",style=MaterialTheme.typography.labelMedium,color=GosalaPalette.Saffron)
+    Text("₹$monthlyTotal",style=MaterialTheme.typography.headlineLarge,color=Color.White)
+    Text("${subscriptions.count{it.active}} active subscription(s)",color=Color.White.copy(alpha=.78f))
+   }
+  }
+  Row(
+   Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=18.dp),
+   horizontalArrangement=Arrangement.SpaceBetween,
+   verticalAlignment=Alignment.CenterVertically
+  ){
+   Text("Subscriptions",style=MaterialTheme.typography.titleLarge)
+   FilledTonalButton(onClick={nav.navigate("customer")}){Text("Add milk")}
+  }
+  if(subscriptions.isEmpty()){
+   Card(Modifier.fillMaxWidth().padding(horizontal=20.dp),colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)){
+    Column(Modifier.padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally){
+     Icon(Icons.Rounded.CalendarMonth,null,Modifier.size(52.dp),tint=GosalaPalette.Forest)
+     Spacer(Modifier.height(10.dp))
+     Text("No subscription yet",style=MaterialTheme.typography.titleMedium)
+     Text("Choose a cow and start daily milk.",Modifier.padding(top=5.dp),color=GosalaPalette.Muted)
+    }
+   }
+  }else{
+   subscriptions.forEach{subscription->
+    val cow=cows.firstOrNull{it.id==subscription.cowId}
+    Card(
+     Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=5.dp),
+     shape=RoundedCornerShape(20.dp),
+     colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)
+    ){
+     Column(Modifier.padding(16.dp)){
+      Row(Modifier.fillMaxWidth(),Arrangement.SpaceBetween,Alignment.Top){
+       Column{
+        Text(cow?.name ?: "Selected cow",style=MaterialTheme.typography.titleLarge)
+        Text("${cow?.breed ?: "Desi"} • ${subscription.plan}",color=GosalaPalette.Muted)
+       }
+       Surface(shape=RoundedCornerShape(50),color=if(subscription.active) GosalaPalette.Sage else Color(0xFFF1E9E4)){
+        Text(if(subscription.active) "  ACTIVE  " else "  PAUSED  ",Modifier.padding(vertical=6.dp),style=MaterialTheme.typography.labelSmall,color=GosalaPalette.Forest)
+       }
+      }
+      Spacer(Modifier.height(12.dp))
+      Row(Modifier.fillMaxWidth(),Arrangement.SpaceBetween){
+       Text("${subscription.litersPerDay} litre / day",fontWeight=FontWeight.Bold)
+       Text("₹${subscription.monthlyEstimate}/month",fontWeight=FontWeight.Bold,color=GosalaPalette.Forest)
+      }
+      Spacer(Modifier.height(12.dp))
+      Row(Modifier.fillMaxWidth(),Arrangement.spacedBy(8.dp)){
+       OutlinedButton(
+        onClick={nav.navigate("cow/${subscription.cowId}")},
+        Modifier.weight(1f)
+       ){Text("Change")}
+       FilledTonalButton(
+        onClick={vm.setSubscriptionActive(subscription.id,!subscription.active)},
+        Modifier.weight(1f)
+       ){Text(if(subscription.active) "Pause" else "Resume")}
+      }
+     }
+    }
+   }
+  }
+  Spacer(Modifier.height(24.dp))
+ }
 }
 
 @Composable

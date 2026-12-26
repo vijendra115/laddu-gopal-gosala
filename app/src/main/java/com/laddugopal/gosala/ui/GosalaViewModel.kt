@@ -49,6 +49,10 @@ class GosalaViewModel @Inject constructor(
    _message.value="Subscription saved (demo)"
   }
  }
+ fun setSubscriptionActive(id:String,active:Boolean)=viewModelScope.launch {
+  repo.updateSubscription(id,active)
+  _message.value=if(active) "Subscription resumed" else "Subscription paused"
+ }
  fun deliveryStatus(id:String,status:String)=viewModelScope.launch { repo.updateDelivery(id,status); _message.value="Delivery marked $status" }
  fun support(subject:String,message:String)=viewModelScope.launch {
   repo.createSupport(SupportTicketEntity(UUID.randomUUID().toString(),"customer-1",subject,message,"OPEN"))

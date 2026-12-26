@@ -17,6 +17,7 @@ Implemented:
 - Expanded local cow catalog to 38 seeded cows
 - Added FastAPI service with atomic capacity-checked reservations
 - Verified overbooking returns HTTP 409
+- Added a dedicated subscription dashboard with active, pause, resume, change-cow, and add-milk actions
 
 Not yet production:
 - Real OTP/authentication

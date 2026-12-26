@@ -23,6 +23,7 @@ class LocalGosalaRepository @Inject constructor(private val db:GosalaDatabase):G
  }
  override fun subscriptions():Flow<List<SubscriptionEntity>> = db.subscriptionDao().observeSubscriptions()
  override suspend fun saveSubscription(item:SubscriptionEntity)=db.subscriptionDao().upsertAll(listOf(item))
+ override suspend fun updateSubscription(id:String,active:Boolean)=db.subscriptionDao().updateActive(id,active)
  override fun deliveries():Flow<List<DeliveryEntity>> = db.deliveryDao().observeDeliveries()
  override suspend fun updateDelivery(id:String,status:String)=db.deliveryDao().updateStatus(id,status)
  override fun inventory():Flow<List<InventoryEntity>> = db.inventoryDao().observeInventory()

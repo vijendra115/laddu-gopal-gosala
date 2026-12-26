@@ -11,6 +11,7 @@ interface GosalaRepository {
  suspend fun createBooking(item:BookingEntity):BookingValidator.Result
  fun subscriptions():Flow<List<SubscriptionEntity>>
  suspend fun saveSubscription(item:SubscriptionEntity)
+ suspend fun updateSubscription(id:String,active:Boolean)
  fun deliveries():Flow<List<DeliveryEntity>>
  suspend fun updateDelivery(id:String,status:String)
  fun inventory():Flow<List<InventoryEntity>>
