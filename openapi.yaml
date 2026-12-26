@@ -1,0 +1,23 @@
+openapi: 3.0.3
+info:
+  title: Shri Laddu Gopal Gosala API placeholder
+  version: 1.0.0
+paths:
+  /cows:
+    get:
+      responses:
+        "200": {description: Cow list}
+  /bookings:
+    post:
+      responses:
+        "201": {description: Booking created}
+        "409": {description: Capacity exceeded}
+  /deliveries/{id}/confirm:
+    post:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Delivery confirmed}

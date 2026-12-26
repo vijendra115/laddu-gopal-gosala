@@ -1,0 +1,11 @@
+{
+  "name": "gosala-whatsapp-webhook",
+  "private": true,
+  "scripts": {
+    "start": "node twilio_delivery_webhook.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "twilio": "^5.10.0"
+  }
+}

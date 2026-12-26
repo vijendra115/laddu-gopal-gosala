@@ -1,0 +1,1 @@
++Gosala app ProGuard rules
