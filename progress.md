@@ -13,6 +13,10 @@ Implemented:
 - Release scripts and documentation
 - Premium branded welcome, onboarding, login, and customer dashboard
 - Cream, forest-green, and saffron Material 3 design system
+- Fixed onboarding navigation and verified login transition
+- Expanded local cow catalog to 38 seeded cows
+- Added FastAPI service with atomic capacity-checked reservations
+- Verified overbooking returns HTTP 409
 
 Not yet production:
 - Real OTP/authentication

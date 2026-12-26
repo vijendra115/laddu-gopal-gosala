@@ -112,7 +112,7 @@ fun GosalaAppNav(vm:GosalaViewModel=hiltViewModel()){
 }
 
 @Composable fun OnboardingScreen(nav:NavHostController){
- Column(Modifier.fillMaxSize().background(GosalaPalette.Cream).padding(24.dp).verticalScroll(rememberScrollState())){
+ Column(Modifier.fillMaxSize().background(GosalaPalette.Cream).padding(24.dp)){
   Spacer(Modifier.height(42.dp))
   Text("How it works",style=MaterialTheme.typography.headlineLarge,color=GosalaPalette.Ink)
   Text("Fresh milk, with full visibility.",Modifier.padding(top=8.dp),style=MaterialTheme.typography.bodyLarge,color=GosalaPalette.Muted)

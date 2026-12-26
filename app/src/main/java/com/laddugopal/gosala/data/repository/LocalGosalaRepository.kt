@@ -32,11 +32,26 @@ class LocalGosalaRepository @Inject constructor(private val db:GosalaDatabase):G
  override suspend fun createSupport(item:SupportTicketEntity)=db.supportDao().insert(item)
 
  override suspend fun seedIfEmpty() {
-  if(db.cowDao().getCow("cow-1")==null) db.cowDao().upsertAll(listOf(
-   CowEntity("cow-1","Ganga","Gir",12,90,"Gentle demo cow; Bilaspur local",true),
-   CowEntity("cow-2","Kamdhenu","Sahiwal",10,85,"Second sample cow",true),
-   CowEntity("cow-3","Nandini","Tharparkar",8,95,"Small-batch sample cow",true)
-  ))
+  if(db.cowDao().getCow("cow-1")==null) {
+   val cows = mutableListOf(
+    CowEntity("cow-1","Ganga","Gir",12,90,"Bilaspur herd • morning and evening milk",true),
+    CowEntity("cow-2","Kamdhenu","Sahiwal",10,85,"Bilaspur herd • naturally rich milk",true),
+    CowEntity("cow-3","Nandini","Tharparkar",8,95,"Bilaspur herd • small-batch milk",true)
+   )
+   val names = listOf(
+    "Gauri","Lakshmi","Radha","Tulsi","Anandi","Meera","Saraswati","Kaveri","Yamuna",
+    "Durga","Bhavya","Mukti","Lalita","Savita","Asha","Chandrika","Kaushalya","Padma",
+    "Sita","Mohana","Vaidehi","Krishnaa","Rukmini","Janki","Gangotri","Shakti","Vrinda",
+    "Kanchan","Hiranya","Bhoomi","Dhanalakshmi","Parvati","Amba","Shyama","Rani","Madhavi"
+   )
+   names.forEachIndexed { index, name ->
+    val breed = if(index % 3 == 0) "Gir" else if(index % 3 == 1) "Sahiwal" else "Tharparkar"
+    val capacity = 7 + (index % 6)
+    val price = 85 + (index % 4) * 5
+    cows.add(CowEntity("cow-${index + 4}",name,breed,capacity,price,"Active herd cow • available for transparent subscription",true))
+   }
+   db.cowDao().upsertAll(cows)
+  }
   db.bookingDao().insert(BookingEntity("b-demo","customer-1","cow-1","2026-12-26",2,"PENDING","Demo address, Bilaspur"))
   db.subscriptionDao().upsertAll(listOf(SubscriptionEntity("s-demo","customer-1","cow-1","DAILY",2,true,5400)))
   db.deliveryDao().upsertAll(listOf(DeliveryEntity("d-demo","b-demo","delivery-1","ASSIGNED","Demo address, Bilaspur","GOSALA:b-demo")))
