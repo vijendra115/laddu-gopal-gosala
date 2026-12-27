@@ -31,6 +31,7 @@ import com.laddugopal.gosala.ui.CustomerScreen
 import com.laddugopal.gosala.ui.DeliveryScreen
 import com.laddugopal.gosala.ui.FeatureScreen
 import com.laddugopal.gosala.ui.SubscriptionScreen
+import com.laddugopal.gosala.ui.LiveGosalaScreen
 import com.laddugopal.gosala.ui.GosalaPalette
 import com.laddugopal.gosala.ui.GosalaTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -60,6 +61,7 @@ fun GosalaAppNav(vm:GosalaViewModel=hiltViewModel()){
   composable("admin"){ RoleGuard(role,"admin"){ AdminScreen(vm,nav) } }
   composable("delivery"){ RoleGuard(role,"delivery"){ DeliveryScreen(vm,nav) } }
   composable("subscriptions"){ RoleGuard(role,"customer"){ SubscriptionScreen(nav,vm) } }
+  composable("live-gosala"){ RoleGuard(role,"customer"){ LiveGosalaScreen(nav) } }
   composable("cow/{id}"){ back-> RoleGuard(role,"customer"){
    val id=back.arguments?.getString("id") ?: ""
    CowDetailScreen(id,vm,nav)

@@ -18,6 +18,7 @@ Implemented:
 - Added FastAPI service with atomic capacity-checked reservations
 - Verified overbooking returns HTTP 409
 - Added a dedicated subscription dashboard with active, pause, resume, change-cow, and add-milk actions
+- Added a dedicated Live Gosala page with stable offline/demo states and camera categories
 
 Not yet production:
 - Real OTP/authentication

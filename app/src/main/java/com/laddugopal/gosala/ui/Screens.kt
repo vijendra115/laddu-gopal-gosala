@@ -74,7 +74,7 @@ fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
   }
   Spacer(Modifier.height(12.dp))
   Row(Modifier.padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-   QuickTile(modifier=Modifier.weight(1f),title="Live Gosala",value="Watch",icon=Icons.Rounded.Videocam,onClick={nav.navigate("feature/Live stream demo")})
+   QuickTile(modifier=Modifier.weight(1f),title="Live Gosala",value="Watch",icon=Icons.Rounded.Videocam,onClick={nav.navigate("live-gosala")})
    QuickTile(modifier=Modifier.weight(1f),title="Support",value="We are here",icon=Icons.Rounded.SupportAgent,onClick={nav.navigate("feature/Support")})
   }
   Spacer(Modifier.height(24.dp))
@@ -134,6 +134,89 @@ fun CustomerActions(nav:NavHostController){
 @Composable
 fun ActionButton(text:String,onClick:()->Unit){
  OutlinedButton(onClick=onClick,Modifier.fillMaxWidth().padding(vertical=3.dp)){Text(text)}
+}
+
+@Composable
+fun LiveGosalaScreen(nav:NavHostController){
+ var selectedCategory by remember{mutableStateOf("Milking")}
+ val cameras=listOf(
+  Triple("Milking","Cow milking area","Demonstration stream"),
+  Triple("Collection","Milk collection area","Camera offline"),
+  Triple("Packing","Milk packing area","Scheduled at 06:30")
+ )
+ Column(Modifier.fillMaxSize().background(GosalaPalette.Cream).verticalScroll(rememberScrollState())){
+  Row(
+   Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
+   horizontalArrangement=Arrangement.SpaceBetween,
+   verticalAlignment=Alignment.CenterVertically
+  ){
+   IconButton(onClick={nav.popBackStack()}){Icon(Icons.Rounded.ArrowBack,null)}
+   Text("Live Gosala",style=MaterialTheme.typography.titleLarge)
+   IconButton(onClick={nav.navigate("customer")}){Icon(Icons.Rounded.Home,null)}
+  }
+  Card(
+   Modifier.fillMaxWidth().padding(horizontal=20.dp).height(210.dp),
+   shape=RoundedCornerShape(24.dp),
+   colors=CardDefaults.cardColors(containerColor=GosalaPalette.ForestDark)
+  ){
+   Box(Modifier.fillMaxSize(),Alignment.Center){
+    Column(horizontalAlignment=Alignment.CenterHorizontally){
+     Surface(Modifier.size(72.dp),shape=CircleShape,color=Color.White.copy(alpha=.12f)){
+      Box(Modifier.fillMaxSize(),Alignment.Center){Icon(Icons.Rounded.VideocamOff,null,Modifier.size(38.dp),tint=GosalaPalette.Saffron)}
+     }
+     Spacer(Modifier.height(12.dp))
+     Text("Live camera offline",style=MaterialTheme.typography.titleMedium,color=Color.White)
+     Text("Demo mode • no fake live claim",Modifier.padding(top=4.dp),color=Color.White.copy(alpha=.72f))
+    }
+   }
+  }
+  Text("Camera area",Modifier.padding(start=20.dp,end=20.dp,top=22.dp,bottom=10.dp),style=MaterialTheme.typography.titleLarge)
+  LazyRow(Modifier.padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+   items(cameras){camera->
+    val (title,_,_) = camera
+    FilterChip(
+     selected=selectedCategory==title,
+     onClick={selectedCategory=title},
+     label={Text(title)},
+     colors=FilterChipDefaults.filterChipColors(
+      selectedContainerColor=GosalaPalette.SageStrong,
+      selectedLabelColor=GosalaPalette.Forest
+     )
+    )
+   }
+  }
+  Spacer(Modifier.height(16.dp))
+  cameras.filter{it.first==selectedCategory}.forEach{camera->
+   Card(
+    Modifier.fillMaxWidth().padding(horizontal=20.dp),
+    shape=RoundedCornerShape(20.dp),
+    colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)
+   ){
+    Column(Modifier.padding(18.dp)){
+     Row(Modifier.fillMaxWidth(),Arrangement.SpaceBetween,Alignment.CenterVertically){
+      Column{Text(camera.second,style=MaterialTheme.typography.titleMedium);Text(camera.third,color=GosalaPalette.Muted)}
+      Surface(shape=RoundedCornerShape(50),color=GosalaPalette.Sage){
+       Text("  DEMO  ",Modifier.padding(vertical=6.dp),style=MaterialTheme.typography.labelSmall,color=GosalaPalette.Forest)
+      }
+     }
+     Spacer(Modifier.height(14.dp))
+     OutlinedButton(onClick={},Modifier.fillMaxWidth(),enabled=false){Text("Real stream can be configured by admin")}
+    }
+   }
+  }
+  Spacer(Modifier.height(20.dp))
+  Card(
+   Modifier.fillMaxWidth().padding(horizontal=20.dp),
+   colors=CardDefaults.cardColors(containerColor=GosalaPalette.Sage)
+  ){
+   Row(Modifier.padding(16.dp),verticalAlignment=Alignment.Top){
+    Icon(Icons.Rounded.Info,null,tint=GosalaPalette.Forest)
+    Spacer(Modifier.width(10.dp))
+    Text("No cow or batch is claimed live unless the session is verified and linked by an administrator.",color=GosalaPalette.Forest)
+   }
+  }
+  Spacer(Modifier.height(24.dp))
+ }
 }
 
 @Composable
