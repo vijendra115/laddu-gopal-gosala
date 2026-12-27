@@ -19,6 +19,11 @@ Implemented:
 - Verified overbooking returns HTTP 409
 - Added a dedicated subscription dashboard with active, pause, resume, change-cow, and add-milk actions
 - Added a dedicated Live Gosala page with stable offline/demo states and camera categories
+- Added commercial home branding and prominent Subscribe Now action
+- Added bottom navigation for Home, Our Cows, Live, My Milk and Profile
+- Added click-to-call and WhatsApp subscription shortcuts
+- Added subscription quantity, schedule and price summary
+- Added Laddu Gopal and Gau Mata themed launcher icon
 
 Not yet production:
 - Real OTP/authentication

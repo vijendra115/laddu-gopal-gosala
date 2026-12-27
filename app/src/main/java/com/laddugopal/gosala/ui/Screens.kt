@@ -18,6 +18,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.laddugopal.gosala.data.local.CowEntity
@@ -27,7 +30,11 @@ import java.time.LocalDate
 fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
  val cows by vm.cows.collectAsState(); val subs by vm.subscriptions.collectAsState()
  val msg by vm.message.collectAsState()
- Column(Modifier.fillMaxSize().background(GosalaPalette.Cream).verticalScroll(rememberScrollState())){
+ val context=LocalContext.current
+ Scaffold(
+  bottomBar={CustomerBottomNavigation(nav)}
+ ){padding ->
+ Column(Modifier.fillMaxSize().padding(padding).background(GosalaPalette.Cream).verticalScroll(rememberScrollState())){
   Surface(
    Modifier.fillMaxWidth(),
    color=GosalaPalette.WarmWhite,
@@ -43,6 +50,31 @@ fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
   }}
   Column(Modifier.padding(horizontal=20.dp)){
    Spacer(Modifier.height(18.dp))
+   Card(
+    Modifier.fillMaxWidth(),
+    shape=RoundedCornerShape(24.dp),
+    colors=CardDefaults.cardColors(containerColor=GosalaPalette.Sage)
+   ){Column(Modifier.padding(18.dp)){
+    Text("Welcome to Laddu Gopal Gosala",style=MaterialTheme.typography.titleLarge)
+    Text("Fresh, Pure and Naturally Cared-for A2 Milk",Modifier.padding(top=5.dp),color=GosalaPalette.Muted)
+    Spacer(Modifier.height(14.dp))
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+     Button(
+      onClick={nav.navigate("subscriptions")},
+      Modifier.weight(1f).height(52.dp),
+      shape=RoundedCornerShape(14.dp)
+     ){Text("Subscribe Now",fontWeight=FontWeight.Bold)}
+     OutlinedButton(
+      onClick={
+       val intent=Intent(Intent.ACTION_DIAL,Uri.parse("tel:+919000000000"))
+       context.startActivity(intent)
+      },
+      Modifier.height(52.dp),
+      shape=RoundedCornerShape(14.dp)
+     ){Text("Call")}
+    }
+   }}
+   Spacer(Modifier.height(14.dp))
    Card(
     Modifier.fillMaxWidth().height(168.dp),
     shape=RoundedCornerShape(24.dp),
@@ -81,6 +113,17 @@ fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
   TextButton(onClick={vm.logout()},Modifier.padding(horizontal=14.dp)){Text("Logout",color=GosalaPalette.Muted)}
  }
 }
+}
+@Composable
+fun CustomerBottomNavigation(nav:NavHostController){
+  NavigationBar(containerColor=GosalaPalette.WarmWhite,tonalElevation=8.dp){
+   NavigationBarItem(selected=true,onClick={nav.navigate("customer")},icon={Icon(Icons.Rounded.Home,null)},label={Text("Home")})
+   NavigationBarItem(selected=false,onClick={nav.navigate("feature/Cow Discovery")},icon={Icon(Icons.Rounded.Pets,null)},label={Text("Our Cows")})
+   NavigationBarItem(selected=false,onClick={nav.navigate("live-gosala")},icon={Icon(Icons.Rounded.Videocam,null)},label={Text("Live")})
+   NavigationBarItem(selected=false,onClick={nav.navigate("subscriptions")},icon={Icon(Icons.Rounded.CalendarMonth,null)},label={Text("My Milk")})
+   NavigationBarItem(selected=false,onClick={nav.navigate("feature/Profile")},icon={Icon(Icons.Rounded.Person,null)},label={Text("Profile")})
+  }
+}
 @Composable
 fun CowCard(cow:CowEntity,onOpen:()->Unit){
  Card(Modifier.width(238.dp).height(210.dp),shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)){
@@ -115,9 +158,22 @@ fun CowDetailScreen(id:String,vm:GosalaViewModel,nav:NavHostController){
   if(cow==null){Text("Cow not found");return}
   Text(cow.name,style=MaterialTheme.typography.titleLarge)
   Text("${cow.breed} • ${cow.milkLitersPerDay} L/day capacity")
+   Text("Choose quantity",Modifier.padding(top=16.dp,bottom=8.dp),style=MaterialTheme.typography.titleMedium)
+   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    listOf("0.5","1","2").forEach{option->
+     FilterChip(selected=liters==option,onClick={liters=option},label={Text(if(option=="0.5") "500 ml" else "$option litre")})
+    }
+   }
   OutlinedTextField(liters,{liters=it},label={Text("Litres")},modifier=Modifier.fillMaxWidth())
   OutlinedTextField(address,{address=it},label={Text("Delivery address")},modifier=Modifier.fillMaxWidth())
   if(msg.isNotEmpty()) Text(msg,Modifier.padding(vertical=8.dp))
+  Card(Modifier.fillMaxWidth().padding(top=12.dp),colors=CardDefaults.cardColors(containerColor=GosalaPalette.Sage)){
+   Column(Modifier.padding(16.dp)){
+    Text("Subscription summary",fontWeight=FontWeight.Bold)
+    Text("${liters.toDoubleOrNull() ?: 0.0} litre • Daily delivery")
+    Text("Estimated ₹${((liters.toDoubleOrNull() ?: 0.0)*(cow.pricePerLiter)*30).toInt()}/month",color=GosalaPalette.Forest,fontWeight=FontWeight.Bold)
+   }
+  }
   Row(Modifier.padding(top=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
    Button(onClick={vm.book(cow.id,LocalDate.now().toString(),liters.toIntOrNull() ?: 0,address)}){Text("Book delivery")}
    Button(onClick={vm.subscribe(cow.id,liters.toIntOrNull() ?: 0)}){Text("Subscribe")}
@@ -224,6 +280,7 @@ fun SubscriptionScreen(nav:NavHostController,vm:GosalaViewModel){
  val subscriptions by vm.subscriptions.collectAsState()
  val cows by vm.cows.collectAsState()
  val monthlyTotal=subscriptions.filter{it.active}.sumOf{it.monthlyEstimate}
+ val context=LocalContext.current
  Column(
   Modifier.fillMaxSize().background(GosalaPalette.Cream).verticalScroll(rememberScrollState())
  ){
@@ -236,6 +293,17 @@ fun SubscriptionScreen(nav:NavHostController,vm:GosalaViewModel){
    Text("My subscriptions",style=MaterialTheme.typography.titleLarge)
    IconButton(onClick={nav.navigate("customer")}){Icon(Icons.Rounded.Home,null)}
   }
+  Card(
+   Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=8.dp),
+   shape=RoundedCornerShape(18.dp),
+   colors=CardDefaults.cardColors(containerColor=GosalaPalette.Sage)
+  ){Row(Modifier.padding(14.dp),Arrangement.SpaceBetween,Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){Text("Prefer to subscribe by phone?",fontWeight=FontWeight.Bold);Text("Registration no. +91 90000 00000",color=GosalaPalette.Muted)}
+   Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+    IconButton(onClick={context.startActivity(Intent(Intent.ACTION_DIAL,Uri.parse("tel:+919000000000")))}){Icon(Icons.Rounded.Call,null,tint=GosalaPalette.Forest)}
+    IconButton(onClick={context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/919000000000?text=Namaste%20I%20want%20to%20subscribe%20to%20A2%20milk")))}){Icon(Icons.Rounded.Chat,null,tint=GosalaPalette.Forest)}
+   }
+  }}
   Card(
    Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=8.dp).height(150.dp),
    shape=RoundedCornerShape(24.dp),
