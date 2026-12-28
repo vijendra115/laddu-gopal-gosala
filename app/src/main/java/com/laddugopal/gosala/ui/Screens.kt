@@ -91,7 +91,7 @@ fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
    if(msg.isNotEmpty()) Text(msg,Modifier.padding(top=10.dp),color=GosalaPalette.Forest,fontWeight=FontWeight.Medium)
    Row(Modifier.fillMaxWidth().padding(top=22.dp,bottom=10.dp),Arrangement.SpaceBetween,Alignment.CenterVertically){
     Text("Choose your cow",style=MaterialTheme.typography.titleLarge)
-    TextButton(onClick={nav.navigate("feature/Cow Discovery")}){Text("See all")}
+    TextButton(onClick={nav.navigate("cow-discovery")}){Text("See all")}
    }
    LazyRow(horizontalArrangement=Arrangement.spacedBy(12.dp)){
     items(cows){cow->CowCard(cow){nav.navigate("cow/${cow.id}")}}
@@ -118,11 +118,80 @@ fun CustomerScreen(nav:NavHostController,vm:GosalaViewModel){
 fun CustomerBottomNavigation(nav:NavHostController){
   NavigationBar(containerColor=GosalaPalette.WarmWhite,tonalElevation=8.dp){
    NavigationBarItem(selected=true,onClick={nav.navigate("customer")},icon={Icon(Icons.Rounded.Home,null)},label={Text("Home")})
-   NavigationBarItem(selected=false,onClick={nav.navigate("feature/Cow Discovery")},icon={Icon(Icons.Rounded.Pets,null)},label={Text("Our Cows")})
+   NavigationBarItem(selected=false,onClick={nav.navigate("cow-discovery")},icon={Icon(Icons.Rounded.Pets,null)},label={Text("Our Cows")})
    NavigationBarItem(selected=false,onClick={nav.navigate("live-gosala")},icon={Icon(Icons.Rounded.Videocam,null)},label={Text("Live")})
    NavigationBarItem(selected=false,onClick={nav.navigate("subscriptions")},icon={Icon(Icons.Rounded.CalendarMonth,null)},label={Text("My Milk")})
    NavigationBarItem(selected=false,onClick={nav.navigate("feature/Profile")},icon={Icon(Icons.Rounded.Person,null)},label={Text("Profile")})
   }
+}
+@Composable
+fun CowDiscoveryScreen(nav:NavHostController,vm:GosalaViewModel){
+ val cows by vm.cows.collectAsState()
+ var breed by remember{mutableStateOf("All")}
+ val filtered=if(breed=="All") cows else cows.filter{it.breed==breed}
+ Column(Modifier.fillMaxSize().background(GosalaPalette.Cream).verticalScroll(rememberScrollState())){
+  Row(
+   Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
+   horizontalArrangement=Arrangement.SpaceBetween,
+   verticalAlignment=Alignment.CenterVertically
+  ){
+   IconButton(onClick={nav.popBackStack()}){Icon(Icons.Rounded.ArrowBack,null)}
+   Text("Know Your Cow",style=MaterialTheme.typography.titleLarge)
+   IconButton(onClick={nav.navigate("customer")}){Icon(Icons.Rounded.Home,null)}
+  }
+  Card(
+   Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=8.dp),
+   shape=RoundedCornerShape(22.dp),
+   colors=CardDefaults.cardColors(containerColor=GosalaPalette.Forest)
+  ){Column(Modifier.padding(18.dp)){
+   Text("Know Your Cow – Know Your Milk",style=MaterialTheme.typography.titleLarge,color=Color.White)
+   Text("Meet the Gau Mata providing your family's fresh milk.",Modifier.padding(top=6.dp),color=Color.White.copy(alpha=.78f))
+  }}
+  Text("Filter by breed",Modifier.padding(start=20.dp,end=20.dp,top=18.dp,bottom=8.dp),style=MaterialTheme.typography.titleMedium)
+  LazyRow(Modifier.padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+   items(listOf("All","Gir","Sahiwal","Tharparkar")){item->
+    FilterChip(
+     selected=breed==item,
+     onClick={breed=item},
+     label={Text(item)},
+     colors=FilterChipDefaults.filterChipColors(selectedContainerColor=GosalaPalette.SageStrong,selectedLabelColor=GosalaPalette.Forest)
+    )
+   }
+  }
+  Text("${filtered.size} cows available",Modifier.padding(horizontal=20.dp,vertical=14.dp),color=GosalaPalette.Muted)
+  if(filtered.isEmpty()){
+   Card(Modifier.fillMaxWidth().padding(horizontal=20.dp),colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)){
+    Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally){
+     Icon(Icons.Rounded.Pets,null,Modifier.size(48.dp),tint=GosalaPalette.Forest)
+     Spacer(Modifier.height(8.dp))
+     Text("No cows in this breed")
+    }
+   }
+  }else{
+   Column(Modifier.padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+    filtered.forEach{cow->
+     Card(
+      onClick={nav.navigate("cow/${cow.id}")},
+       modifier=Modifier.fillMaxWidth(),
+      shape=RoundedCornerShape(20.dp),
+      colors=CardDefaults.cardColors(containerColor=GosalaPalette.WarmWhite)
+     ){Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+      Surface(Modifier.size(86.dp),shape=RoundedCornerShape(16.dp),color=GosalaPalette.Sage){
+       Box(Modifier.fillMaxSize(),Alignment.Center){Icon(Icons.Rounded.Pets,null,Modifier.size(48.dp),tint=GosalaPalette.Forest)}
+      }
+      Spacer(Modifier.width(14.dp))
+      Column(Modifier.weight(1f)){
+       Text(cow.name,style=MaterialTheme.typography.titleLarge)
+       Text("${cow.breed} • ${cow.milkLitersPerDay} L/day",color=GosalaPalette.Muted)
+       Text("₹${cow.pricePerLiter}/litre",Modifier.padding(top=5.dp),fontWeight=FontWeight.Bold,color=GosalaPalette.Forest)
+      }
+      Surface(shape=CircleShape,color=GosalaPalette.Forest){Icon(Icons.Rounded.ArrowForward,null,Modifier.padding(10.dp),tint=Color.White)}
+     }}
+    }
+   }
+  }
+  Spacer(Modifier.height(24.dp))
+ }
 }
 @Composable
 fun CowCard(cow:CowEntity,onOpen:()->Unit){

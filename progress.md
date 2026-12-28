@@ -24,6 +24,7 @@ Implemented:
 - Added click-to-call and WhatsApp subscription shortcuts
 - Added subscription quantity, schedule and price summary
 - Added Laddu Gopal and Gau Mata themed launcher icon
+- Added dedicated searchable cow discovery page with breed filters
 
 Not yet production:
 - Real OTP/authentication
